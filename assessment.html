@@ -71,9 +71,20 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 .upload-status.show{display:block}
 .section-divider{height:1px;background:var(--border);margin:24px 0}
 .section-head{font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
-.success-screen{display:none;padding:40px 20px;text-align:center}
-.success-icon{width:72px;height:72px;background:var(--green-light);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:32px}
-.success-title{font-size:24px;font-weight:700;margin-bottom:8px}
+.affected-room{background:var(--white);border:1.5px solid var(--border);border-radius:var(--radius);padding:10px;margin-bottom:8px}
+.affected-room-top{display:flex;gap:8px;align-items:center}
+.affected-room-select{flex:1;min-width:0;background:var(--white);border:1.5px solid var(--border);border-radius:var(--radius);padding:12px 10px;font-family:var(--font);font-size:16px;color:var(--dark);appearance:none;-webkit-appearance:none;outline:none}
+.affected-room-remove{background:none;border:none;color:var(--muted);font-size:24px;cursor:pointer;padding:4px 8px;flex-shrink:0;min-width:40px;min-height:40px}
+.affected-room-dims{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.affected-dim-label{display:block;font-size:12px;font-weight:600;color:var(--mid);margin-bottom:4px}
+.affected-dim-input{width:100%;box-sizing:border-box;background:var(--white);border:1.5px solid var(--border);border-radius:var(--radius);padding:11px 10px;font-family:var(--font);font-size:16px;color:var(--dark);outline:none}
+@media (min-width:600px){
+  .affected-room{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,2fr);gap:8px;align-items:end}
+  .affected-room-dims{margin-top:0}
+}
+.success-screen{display:none;padding:20px 20px 40px;text-align:center}
+.success-icon{width:56px;height:56px;background:var(--green-light);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:28px}
+.success-title{font-size:24px;font-weight:700;margin-bottom:6px}
 .success-sub{font-size:15px;color:var(--muted);line-height:1.5}
 .error-msg{font-size:12px;color:var(--red);margin-top:6px;display:none}
 .error-msg.show{display:block}
@@ -85,6 +96,10 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 .warn-banner-sub{font-size:14px;color:#FFD5D0;font-weight:600;line-height:1.6}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes flashWarn{0%,100%{opacity:1}50%{opacity:0.4}}
+.top-banner{background:#E8F7F7;border-bottom:2px solid #2AABAB;padding:10px 20px;font-size:13px;font-weight:600;color:#1A8A8A;text-align:center}
+.top-banner.sent-reminder{background:var(--red);border-bottom-color:var(--red);color:white;font-size:14px;font-weight:700;line-height:1.35;padding:10px 16px;animation:sentReminderPulse 0.9s ease-in-out 2}
+@keyframes sentReminderPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(192,57,43,0)}50%{transform:scale(1.03);box-shadow:0 0 0 6px rgba(192,57,43,0.25)}}
+@media (prefers-reduced-motion:reduce){.top-banner.sent-reminder{animation:none}}
 </style>
 </head>
 <body>
@@ -580,14 +595,10 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   <div class="success-icon">&#x2713;</div>
   <div class="success-title">Report sent!</div>
   <div class="success-sub">Liam has received your assessment details and will prepare the report.</div>
-  <div style="margin-top:28px;background:#FFF3F3;border:2px solid var(--red);border-radius:12px;padding:20px;text-align:left;">
-    <div style="font-size:16px;font-weight:700;color:var(--red);margin-bottom:8px;">&#x1F4F8; Before you leave site</div>
-    <div style="font-size:15px;font-weight:700;color:var(--dark);">Upload all photos to Tradify now.</div>
-    <div style="font-size:14px;color:var(--mid);margin-top:6px;line-height:1.6;">Before leaving — not later.</div>
-  </div>
-  <div id="switchReportBox" style="margin-top:16px;background:var(--teal-light);border:2px solid var(--teal);border-radius:12px;padding:20px;text-align:left;">
-    <div style="font-size:15px;font-weight:700;color:var(--teal-dark);margin-bottom:8px;" id="switchReportTitle"></div>
-    <div style="font-size:14px;color:var(--mid);margin-bottom:14px;line-height:1.6;" id="switchReportDesc"></div>
+  <!-- Directly under "Report sent!" so the whole button is on screen when this opens on a small phone. -->
+  <div id="switchReportBox" style="margin-top:16px;background:var(--teal-light);border:2px solid var(--teal);border-radius:12px;padding:16px;text-align:left;">
+    <div style="font-size:15px;font-weight:700;color:var(--teal-dark);margin-bottom:6px;" id="switchReportTitle"></div>
+    <div style="font-size:14px;color:var(--mid);margin-bottom:12px;line-height:1.5;" id="switchReportDesc"></div>
     <button onclick="startOtherReport()" style="width:100%;padding:14px;background:var(--teal);color:white;border:none;border-radius:var(--radius);font-family:var(--font);font-size:15px;font-weight:700;cursor:pointer;" id="switchReportBtn"></button>
   </div>
 </div>
@@ -1045,7 +1056,8 @@ var presetReportType = '';
     }
     if (p.get('customer') || p.get('claim')) {
       var b = document.createElement('div');
-      b.style.cssText = 'background:#E8F7F7;border-bottom:2px solid #2AABAB;padding:10px 20px;font-size:13px;font-weight:600;color:#1A8A8A;text-align:center;';
+      b.id = 'topBanner';
+      b.className = 'top-banner';
       b.textContent = 'Job details pre-filled by Liam';
       document.querySelector('header').insertAdjacentElement('afterend', b);
     }
@@ -1365,19 +1377,55 @@ function initAffectedRooms() {
   addAffectedRoom(); // one default
 }
 
+// Each affected room: a room plus optional Length, Width and Height in metres.
+// Blank measurements are left out of the report, and every value written is
+// labelled, so a missing width can never be read as a height.
+var AFFECTED_DIMENSIONS = [
+  { key: 'length', label: 'Length' },
+  { key: 'width',  label: 'Width' },
+  { key: 'height', label: 'Height' }
+];
+
+// Keep digits and one decimal point (a comma is taken as the decimal point).
+function cleanMeasurement(raw) {
+  var v = String(raw || '').replace(/,/g, '.').replace(/[^0-9.]/g, '');
+  var dot = v.indexOf('.');
+  if (dot !== -1) v = v.slice(0, dot + 1) + v.slice(dot + 1).replace(/\./g, '');
+  return v;
+}
+
+// "2.40" -> "2.4", "3." -> "3", "" or "." -> "" (omitted).
+function formatMeasurement(v) {
+  var n = parseFloat(cleanMeasurement(v));
+  return isFinite(n) ? String(n) : '';
+}
+
+// "Lounge (Length 5 m, Width 3.6 m, Height 2.4 m)"; just "Lounge" when no
+// measurement was entered.
+function affectedRoomLabel(e) {
+  var dims = AFFECTED_DIMENSIONS
+    .map(function(d) { var v = formatMeasurement(e[d.key]); return v ? d.label + ' ' + v + ' m' : ''; })
+    .filter(Boolean);
+  return e.room + (dims.length ? ' (' + dims.join(', ') + ')' : '');
+}
+window.affectedRoomLabel = affectedRoomLabel;
+
 function addAffectedRoom() {
   affectedRoomCounter++;
   var id = 'affected_' + affectedRoomCounter;
-  var entry = { id: id, room: '', dimensions: '' };
+  var entry = { id: id, room: '', length: '', width: '', height: '' };
   affectedRoomsData.push(entry);
 
   var container = document.getElementById('affectedRooms');
   var div = document.createElement('div');
   div.id = 'affectedDiv_' + id;
-  div.style.cssText = 'display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center;margin-bottom:8px;';
+  div.className = 'affected-room';
 
+  var top = document.createElement('div');
+  top.className = 'affected-room-top';
   var roomSel = document.createElement('select');
-  roomSel.style.cssText = 'background:var(--white);border:1.5px solid var(--border);border-radius:var(--radius);padding:12px 10px;font-family:var(--font);font-size:15px;color:var(--dark);appearance:none;-webkit-appearance:none;outline:none;';
+  roomSel.className = 'affected-room-select';
+  roomSel.setAttribute('aria-label', 'Room / area');
   var defOpt = document.createElement('option');
   defOpt.value = ''; defOpt.textContent = 'Room...';
   roomSel.appendChild(defOpt);
@@ -1387,33 +1435,56 @@ function addAffectedRoom() {
   });
   roomSel.addEventListener('change', function() { entry.room = this.value; });
 
-  var dimInput = document.createElement('input');
-  dimInput.type = 'text';
-  dimInput.placeholder = 'L x W x H (m)';
-  dimInput.style.cssText = 'background:var(--white);border:1.5px solid var(--border);border-radius:var(--radius);padding:12px 10px;font-family:var(--font);font-size:15px;color:var(--dark);outline:none;';
-  dimInput.addEventListener('input', function() { entry.dimensions = this.value; });
-
   var rmvBtn = document.createElement('button');
   rmvBtn.type = 'button';
+  rmvBtn.className = 'affected-room-remove';
+  rmvBtn.setAttribute('aria-label', 'Remove room');
   rmvBtn.textContent = '\u00D7';
-  rmvBtn.style.cssText = 'background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer;padding:0 4px;flex-shrink:0;';
   rmvBtn.addEventListener('click', function() {
     var idx = affectedRoomsData.findIndex(function(e) { return e.id === id; });
     if (idx !== -1) affectedRoomsData.splice(idx, 1);
     div.remove();
   });
+  top.appendChild(roomSel);
+  top.appendChild(rmvBtn);
 
-  div.appendChild(roomSel);
-  div.appendChild(dimInput);
-  div.appendChild(rmvBtn);
+  var dimsRow = document.createElement('div');
+  dimsRow.className = 'affected-room-dims';
+  AFFECTED_DIMENSIONS.forEach(function(d) {
+    var inputId = id + '_' + d.key;
+    var wrap = document.createElement('div');
+    var lbl = document.createElement('label');
+    lbl.className = 'affected-dim-label';
+    lbl.htmlFor = inputId;
+    lbl.textContent = d.label + ' (m)';
+    var input = document.createElement('input');
+    input.type = 'text';
+    input.id = inputId;
+    input.className = 'affected-dim-input';
+    input.setAttribute('inputmode', 'decimal');
+    input.setAttribute('enterkeyhint', 'next');
+    input.autocomplete = 'off';
+    input.placeholder = 'Optional';
+    input.addEventListener('input', function() {
+      var v = cleanMeasurement(this.value);
+      if (v !== this.value) this.value = v;
+      entry[d.key] = v;
+    });
+    wrap.appendChild(lbl);
+    wrap.appendChild(input);
+    dimsRow.appendChild(wrap);
+  });
+
+  div.appendChild(top);
+  div.appendChild(dimsRow);
   container.appendChild(div);
 }
 
 window.getAffectedRoomsData = function() {
   var parts = affectedRoomsData
     .filter(function(e) { return e.room; })
-    .map(function(e) { return e.room + (e.dimensions ? ' - ' + e.dimensions : ''); });
-  return parts.length ? parts.join(', ') : 'Not specified';
+    .map(affectedRoomLabel);
+  return parts.length ? parts.join('; ') : 'Not specified';
 };
 
 // ── CARPET ROOMS (Step 4) ────────────────────────────────────
@@ -1462,17 +1533,31 @@ function initScopeItems() {
 }
 
 function getScopeRoomOptions() {
-  // Pull rooms from affected rooms data, fall back to full ROOM_OPTIONS
+  // Rooms from Areas/rooms affected (with their labelled measurements); the
+  // full ROOM_OPTIONS list when none was entered. value is what the scope
+  // item stores; label is what the worker sees.
   var rooms = affectedRoomsData
     .filter(function(e) { return e.room; })
-    .map(function(e) { return e.room + (e.dimensions ? ' (' + e.dimensions + ')' : ''); });
-  return rooms.length ? rooms : ROOM_OPTIONS.map(function(r) { return r; });
+    .map(function(e) { return { value: e.id, label: affectedRoomLabel(e) }; });
+  return rooms.length ? rooms : ROOM_OPTIONS.map(function(r) { return { value: 'room:' + r, label: r }; });
 }
+
+// The report text for a scope item's room: the affected room's current label,
+// the plain room name, or the label shown when it was picked if that affected
+// room has since been removed.
+function scopeRoomLabel(e) {
+  if (!e.room) return '';
+  var a = affectedRoomsData.find(function(x) { return x.id === e.room; });
+  if (a && a.room) return affectedRoomLabel(a);
+  if (e.room.indexOf('room:') === 0) return e.room.slice(5);
+  return e.roomLabel || '';
+}
+window.scopeRoomLabel = scopeRoomLabel;
 
 function addScopeItem() {
   scopeItemCounter++;
   var id = 'scope_' + scopeItemCounter;
-  var entry = { id: id, room: '', works: '' };
+  var entry = { id: id, room: '', roomLabel: '', works: '' };
   scopeItemsData.push(entry);
 
   var container = document.getElementById('scopeItems');
@@ -1508,10 +1593,13 @@ function addScopeItem() {
   // Get rooms from affected rooms or full list
   var roomOpts = getScopeRoomOptions();
   roomOpts.forEach(function(r) {
-    var o = document.createElement('option'); o.value = r; o.textContent = r;
+    var o = document.createElement('option'); o.value = r.value; o.textContent = r.label;
     roomSel.appendChild(o);
   });
-  roomSel.addEventListener('change', function() { entry.room = this.value; });
+  roomSel.addEventListener('change', function() {
+    entry.room = this.value;
+    entry.roomLabel = this.value ? this.options[this.selectedIndex].textContent : '';
+  });
   div.appendChild(roomLbl);
   div.appendChild(roomSel);
 
@@ -1546,13 +1634,32 @@ showStep = function(n) {
       var currentVal = sel.value;
       while (sel.options.length > 1) sel.remove(1);
       getScopeRoomOptions().forEach(function(r) {
-        var o = document.createElement('option'); o.value = r; o.textContent = r;
+        var o = document.createElement('option'); o.value = r.value; o.textContent = r.label;
         sel.appendChild(o);
       });
       if (currentVal) sel.value = currentVal;
+      // Resync the item: a refreshed label, or a cleared room if that room
+      // was removed since it was picked (so the select and the report agree).
+      if (currentVal) sel.dispatchEvent(new Event('change'));
     });
   }
 };
+
+// ── SENT REMINDER ───────────────────────────────────────────
+// On the confirmed "Report sent" screen the top banner (normally "Job details
+// pre-filled by Liam") carries the Tradify reminder. It pulses twice, unless
+// the phone asks for reduced motion (CSS), then stays.
+function showSentReminder() {
+  var b = document.getElementById('topBanner');
+  if (!b) {
+    b = document.createElement('div');
+    b.id = 'topBanner';
+    document.querySelector('header').insertAdjacentElement('afterend', b);
+  }
+  b.className = 'top-banner sent-reminder';
+  b.setAttribute('role', 'status');
+  b.textContent = 'Upload all photos to Tradify before leaving site';
+}
 
 // ── SWITCH REPORT ───────────────────────────────────────────
 function initSwitchReportBox() {
@@ -1683,7 +1790,7 @@ function collectData() {
       }
       var items = scopeItemsData
         .filter(function(e) { return e.room || e.works; })
-        .map(function(e) { return (e.room || 'General') + ': ' + (e.works || ''); });
+        .map(function(e) { return (scopeRoomLabel(e) || 'General') + ': ' + (e.works || ''); });
       var extra = document.getElementById('scopeNotes').value.trim();
       var all = items.concat(extra ? [extra] : []);
       return all.length ? all.join('\n') : 'Not specified';
@@ -1759,6 +1866,7 @@ async function submitForm() {
     onAccepted: function() {
       document.querySelectorAll('.step').forEach(function(s) { s.classList.remove('active'); });
       document.getElementById('successScreen').style.display = 'block';
+      showSentReminder();
       initSwitchReportBox();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
